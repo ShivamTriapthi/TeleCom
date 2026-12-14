@@ -8,11 +8,10 @@ def run_incident_pipeline(
     readings: list[dict],
     cell_site_map: dict[str, str],
     maintenance_windows: list[dict],
-) -> list[dict]:
-
+):
     raw_incidents = detect_all_cell_incidents(readings)
 
-    enriched = []
+    enriched_incidents = []
 
     for incident in raw_incidents:
         cell_id = incident["cell_id"]
@@ -21,14 +20,16 @@ def run_incident_pipeline(
         if not site_id:
             continue
 
-        enriched.append({
+        enriched_incidents.append({
             **incident,
             "site_id": site_id,
         })
 
-    site_incidents = merge_site_incidents(enriched)
+    site_incidents = merge_site_incidents(enriched_incidents)
 
-    return [
+    classified_incidents = [
         classify_incident(incident, maintenance_windows)
         for incident in site_incidents
     ]
+
+    return classified_incidents

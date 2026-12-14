@@ -4,11 +4,7 @@ from app.services.reference_data_service import load_reference_data
 from app.detection.incident_pipeline import run_incident_pipeline
 
 
-def run_incident_detection(collections: dict | None = None) -> dict:
-    """
-    Read processed KPI data, detect site-level incidents,
-    classify them, and replace the stored incident snapshot.
-    """
+def run_incident_detection(collections=None):
     collections = collections or get_collections()
 
     readings_collection = collections["kpi_readings"]
@@ -34,7 +30,6 @@ def run_incident_detection(collections: dict | None = None) -> dict:
         maintenance_windows=reference_data["maintenance"],
     )
 
-    # Incidents are derived data; replace the previous snapshot.
     incidents_collection.delete_many({})
 
     if incidents:

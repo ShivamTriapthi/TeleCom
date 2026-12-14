@@ -11,7 +11,9 @@ def build_cell_site_map(cells: list[dict]) -> dict[str, str]:
         site_id = cell["site_id"]
 
         if cell_id in mapping:
-            raise ValueError(f"Duplicate cell_id: {cell_id}")
+            raise ValueError(
+                f"Duplicate cell_id found: {cell_id}"
+            )
 
         mapping[cell_id] = site_id
 
@@ -21,7 +23,7 @@ def build_cell_site_map(cells: list[dict]) -> dict[str, str]:
 def validate_maintenance_sites(
     maintenance: list[dict],
     known_sites: set[str],
-) -> list[dict]:
+):
     return [
         window
         for window in maintenance
@@ -29,11 +31,12 @@ def validate_maintenance_sites(
     ]
 
 
-def load_reference_data() -> dict:
+def load_reference_data():
     cells = load_cells()
     maintenance = load_maintenance()
 
     cell_site_map = build_cell_site_map(cells)
+
     known_sites = set(cell_site_map.values())
 
     valid_maintenance = validate_maintenance_sites(
@@ -54,7 +57,7 @@ def load_reference_data() -> dict:
     }
 
 
-def sync_reference_data(collections: dict | None = None) -> dict:
+def sync_reference_data(collections=None):
     data = load_reference_data()
 
     if collections is None:
@@ -80,9 +83,9 @@ def sync_reference_data(collections: dict | None = None) -> dict:
     return {
         "cells_upserted": len(data["cells"]),
         "maintenance_windows_upserted": len(data["maintenance"]),
-        "skipped_maintenance_windows": data[
-            "skipped_maintenance_windows"
-        ],
+        "skipped_maintenance_windows": (
+            data["skipped_maintenance_windows"]
+        ),
         "total_sites": data["total_sites"],
         "cell_site_map": data["cell_site_map"],
     }

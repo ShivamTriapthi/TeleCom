@@ -1,4 +1,7 @@
 
+from pymongo import ReplaceOne
+
+
 class MongoBatchWriter:
     def __init__(self, collection, batch_size=1000):
         if batch_size < 1:
@@ -20,34 +23,33 @@ class MongoBatchWriter:
         if not self.buffer:
             return
 
+        operations = []
+
         for row in self.buffer:
             key = {
                 "cell_id": row["cell_id"],
                 "ts": row["ts"],
             }
 
-            existing = self.collection.find_one(key)
-
-            if existing is None:
-                self.collection.replace_one(
+            operations.append(
+                ReplaceOne(
                     key,
                     row,
                     upsert=True,
                 )
-                self.saved_count += 1
+            )
 
-            elif int(row["ingest_seq"]) > int(
-                existing.get("ingest_seq", -1)
-            ):
-                self.collection.replace_one(
-                    key,
-                    row,
-                    upsert=False,
-                )
-                self.saved_count += 1
+        result = self.collection.bulk_write(
+            operations,
+            ordered=False,
+        )
 
-            else:
-                self.skipped_count += 1
+        processed = (
+            result.upserted_count + result.modified_count
+        )
+
+        self.saved_count += processed
+        self.skipped_count += len(operations) - processed
 
         self.buffer.clear()
 
