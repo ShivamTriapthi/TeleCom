@@ -1,0 +1,150 @@
+telecom-network-monitor/
+│
+├── backend/
+│   │
+│   ├── app/
+│   │   ├── __init__.py
+│   │   ├── main.py
+│   │   ├── config.py
+│   │   │
+│   │   ├── api/
+│   │   │   ├── __init__.py
+│   │   │   ├── dependencies.py
+│   │   │   └── v1/
+│   │   │       ├── __init__.py
+│   │   │       ├── router.py
+│   │   │       └── endpoints/
+│   │   │           ├── overview.py
+│   │   │           ├── traffic.py
+│   │   │           ├── incidents.py
+│   │   │           ├── cells.py
+│   │   │           └── sleeping_cells.py
+│   │   │
+│   │   ├── pipeline/
+│   │   │   ├── __init__.py
+│   │   │   ├── csv_reader.py
+│   │   │   ├── stream_processor.py
+│   │   │   ├── worker_manager.py
+│   │   │   ├── deduplicator.py
+│   │   │   ├── late_data_handler.py
+│   │   │   └── data_validator.py
+│   │   │
+│   │   ├── detection/
+│   │   │   ├── __init__.py
+│   │   │   ├── traffic_analyzer.py
+│   │   │   ├── incident_detector.py
+│   │   │   ├── maintenance_detector.py
+│   │   │   ├── sleeping_cell_detector.py
+│   │   │   └── prb_analyzer.py
+│   │   │
+│   │   ├── services/
+│   │   │   ├── __init__.py
+│   │   │   ├── overview_service.py
+│   │   │   ├── traffic_service.py
+│   │   │   ├── incident_service.py
+│   │   │   └── cell_service.py
+│   │   │
+│   │   ├── models/
+│   │   │   ├── __init__.py
+│   │   │   ├── cell.py
+│   │   │   ├── reading.py
+│   │   │   ├── incident.py
+│   │   │   └── maintenance_window.py
+│   │   │
+│   │   ├── schemas/
+│   │   │   ├── __init__.py
+│   │   │   ├── common.py
+│   │   │   ├── overview.py
+│   │   │   ├── traffic.py
+│   │   │   ├── incident.py
+│   │   │   └── sleeping_cell.py
+│   │   │
+│   │   ├── database/
+│   │   │   ├── __init__.py
+│   │   │   ├── connection.py
+│   │   │   └── session.py
+│   │   │
+│   │   └── utils/
+│   │       ├── __init__.py
+│   │       ├── time_utils.py
+│   │       ├── constants.py
+│   │       └── logger.py
+│   │
+│   ├── tests/
+│   │   ├── test_pipeline.py
+│   │   ├── test_deduplicator.py
+│   │   ├── test_traffic.py
+│   │   ├── test_incidents.py
+│   │   ├── test_sleeping_cells.py
+│   │   └── test_api.py
+│   │
+│   ├── requirements.txt
+│   └── Dockerfile
+│
+├── frontend/
+│   │
+│   ├── public/
+│   │
+│   ├── src/
+│   │   ├── assets/
+│   │   │
+│   │   ├── components/
+│   │   │   ├── common/
+│   │   │   │   ├── Navbar.jsx
+│   │   │   │   ├── Sidebar.jsx
+│   │   │   │   └── LoadingSpinner.jsx
+│   │   │   │
+│   │   │   ├── dashboard/
+│   │   │   │   ├── StatCard.jsx
+│   │   │   │   ├── TrafficChart.jsx
+│   │   │   │   └── NetworkHealth.jsx
+│   │   │   │
+│   │   │   ├── incidents/
+│   │   │   │   └── IncidentTable.jsx
+│   │   │   │
+│   │   │   ├── cells/
+│   │   │   │   └── CellTimeline.jsx
+│   │   │   │
+│   │   │   └── sleeping-cells/
+│   │   │       └── SleepingCellTable.jsx
+│   │   │
+│   │   ├── pages/
+│   │   │   ├── Dashboard.jsx
+│   │   │   ├── Incidents.jsx
+│   │   │   ├── CellMonitoring.jsx
+│   │   │   └── SleepingCells.jsx
+│   │   │
+│   │   ├── services/
+│   │   │   └── api.js
+│   │   │
+│   │   ├── hooks/
+│   │   │   └── useNetworkData.js
+│   │   │
+│   │   ├── utils/
+│   │   │   └── formatters.js
+│   │   │
+│   │   ├── App.jsx
+│   │   ├── main.jsx
+│   │   └── index.css
+│   │
+│   ├── package.json
+│   └── vite.config.js
+│
+├── data/
+│   ├── raw/
+│   │   ├── kpi_5min.csv
+│   │   └── data_dictionary.md
+│   │
+│   └── processed/
+│
+├── scripts/
+│   ├── run_pipeline.py
+│   └── benchmark_pipeline.py
+│
+├── docs/
+│   └── architecture.md
+│
+├── .env.example
+├── .gitignore
+├── README.md
+└── docker-compose.yml
