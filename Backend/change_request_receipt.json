@@ -1,0 +1,26 @@
+{
+    "handover_ref": "NOC-7676",
+    "change_request": "late_data_and_three_interval_incidents",
+    "generated_at_utc": "2026-12-14T08:46:34.133258+00:00",
+    "late_data": {
+        "input_rows": 87,
+        "unique_late_readings": 87,
+        "inserted_readings": 69,
+        "replaced_readings": 18,
+        "ignored_readings": 0,
+        "affected_cells": 24,
+        "traffic_readings_recalculated": 13725
+    },
+    "incident_rule": {
+        "minimum_consecutive_down_intervals": 3,
+        "readings_checked": 273422,
+        "incidents_detected": 26,
+        "planned_incidents": 6,
+        "unplanned_incidents": 20
+    },
+    "database": {
+        "total_clean_readings": 273422
+    },
+    "A6_late_rows_applied": 87,
+    "A7_unplanned_incidents_after_change": 20
+}

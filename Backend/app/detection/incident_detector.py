@@ -1,28 +1,34 @@
 
-from datetime import timedelta
-
+from collections import defaultdict
+from datetime import datetime, timedelta, timezone
 
 INTERVAL = timedelta(minutes=5)
-MIN_DOWN_INTERVALS = 2
+MIN_DOWN_INTERVALS = 3
+
+
+def normalize_timestamp(value):
+    if isinstance(value, str):
+        value = datetime.fromisoformat(value.replace("Z", "+00:00"))
+
+    if value.tzinfo is None:
+        return value.replace(tzinfo=timezone.utc)
+
+    return value.astimezone(timezone.utc)
 
 
 def detect_cell_incidents(readings: list[dict]) -> list[dict]:
-    """
-    Detect incidents for one cell.
-
-    A valid incident requires at least two consecutive
-    5-minute intervals with avail_sec == 0.
-    """
-
     if not readings:
         return []
 
-    ordered = sorted(readings, key=lambda row: row["ts"])
+    ordered = sorted(
+        readings,
+        key=lambda row: normalize_timestamp(row["ts"])
+    )
 
     cell_id = ordered[0]["cell_id"]
-
     incidents = []
     down_readings = []
+    previous_ts = None
 
     def save_incident():
         if len(down_readings) >= MIN_DOWN_INTERVALS:
@@ -36,20 +42,16 @@ def detect_cell_incidents(readings: list[dict]) -> list[dict]:
 
         down_readings.clear()
 
-    previous_ts = None
-
     for row in ordered:
+        current_ts = normalize_timestamp(row["ts"])
 
-        current_ts = row["ts"]
-
-        # A missing 5-minute interval breaks consecutiveness.
         if (
             previous_ts is not None
             and current_ts - previous_ts != INTERVAL
         ):
             save_incident()
 
-        if row["avail_sec"] == 0:
+        if row.get("avail_sec") is not None and float(row["avail_sec"]) == 0:
             down_readings.append(row)
         else:
             save_incident()
@@ -57,25 +59,20 @@ def detect_cell_incidents(readings: list[dict]) -> list[dict]:
         previous_ts = current_ts
 
     save_incident()
-
     return incidents
 
 
 def detect_all_cell_incidents(readings: list[dict]) -> list[dict]:
-    """
-    Detect incidents separately for every cell.
-    """
-
-    grouped = {}
+    grouped = defaultdict(list)
 
     for row in readings:
-        grouped.setdefault(row["cell_id"], []).append(row)
+        cell_id = row.get("cell_id")
+        if cell_id:
+            grouped[cell_id].append(row)
 
     incidents = []
 
     for cell_readings in grouped.values():
-        incidents.extend(
-            detect_cell_incidents(cell_readings)
-        )
+        incidents.extend(detect_cell_incidents(cell_readings))
 
     return incidents

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 /**
  * Generic data hook for API-backed screens.
@@ -17,32 +17,28 @@ export const useNetworkData = (fetcher, options = {}) => {
   const [error, setError] = useState(null);
   const [lastUpdated, setLastUpdated] = useState(null);
 
-  // Keep the latest fetcher without re-triggering effects when it is inline.
-  const fetcherRef = useRef(fetcher);
-  fetcherRef.current = fetcher;
-
-  const load = useCallback(async (opts = {}) => {
-    const { silent = false } = opts;
-    if (!silent) setLoading(true);
-    setError(null);
-    try {
-      const result = await fetcherRef.current();
-      setData(result);
-      setLastUpdated(new Date());
-      return result;
-    } catch (err) {
-      setError(err);
-      return null;
-    } finally {
-      if (!silent) setLoading(false);
-    }
-  }, []);
+  const load = useCallback(
+    async (opts = {}) => {
+      const { silent = false } = opts;
+      if (!silent) setLoading(true);
+      setError(null);
+      try {
+        const result = await fetcher();
+        setData(result);
+        setLastUpdated(new Date());
+        return result;
+      } catch (err) {
+        setError(err);
+        return null;
+      } finally {
+        if (!silent) setLoading(false);
+      }
+    },
+    [fetcher],
+  );
 
   useEffect(() => {
-    if (!enabled) {
-      setLoading(false);
-      return undefined;
-    }
+    if (!enabled) return undefined;
 
     let cancelled = false;
     let timer;

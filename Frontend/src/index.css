@@ -283,6 +283,20 @@ svg {
   color: var(--slate-400);
 }
 
+.sidebar__close {
+  display: none;
+  margin-left: auto;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border: none;
+  background: transparent;
+  color: var(--slate-400);
+  border-radius: var(--radius-sm);
+}
+
+.sidebar__close:hover { background: rgba(148, 163, 184, 0.14); color: #fff; }
+
 /* =============================== Navbar ================================== */
 .navbar {
   position: sticky;
@@ -1159,6 +1173,8 @@ svg {
 .spinner__text { font-size: 12.5px; }
 
 @keyframes spin { to { transform: rotate(360deg); } }
+
+.spin { animation: spin 0.8s linear infinite; }
 
 /* ------------------------------ Skeleton --------------------------------- */
 .skeleton {

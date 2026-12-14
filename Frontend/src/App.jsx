@@ -1,121 +1,91 @@
-import { useState } from "react";
-import heroImg from "./assets/hero.png";
-import reactLogo from "./assets/react.svg";
-import viteLogo from "./assets/vite.svg";
-import "./App.css";
+import { useCallback, useMemo, useState } from "react";
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
+
+import Sidebar from "./components/common/Sidebar";
+import Navbar from "./components/common/Navbar";
+import Dashboard from "./pages/Dashboard";
+import Incidents from "./pages/Incidents";
+import CellMonitoring from "./pages/CellMonitoring";
+import SleepingCells from "./pages/SleepingCells";
+import NetworkMonitoring from "./pages/NetworkMonitoring";
+import { useNetworkData } from "./hooks/useNetworkData";
+import { fetchHealth } from "./services/api";
+
+const ROUTE_META = {
+  "/": { title: "Dashboard", breadcrumb: "Operations / Overview" },
+  "/incidents": { title: "Incidents", breadcrumb: "Operations / Incidents" },
+  "/cells": { title: "Cell Monitoring", breadcrumb: "Operations / Cells" },
+  "/sleeping-cells": { title: "Sleeping Cells", breadcrumb: "Operations / Sleeping Cells" },
+  "/network": { title: "Network Monitoring", breadcrumb: "Operations / Network" },
+};
 
 function App() {
-  const [count, setCount] = useState(0);
+  const location = useLocation();
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
+
+  // Continuous backend connectivity probe for the sidebar indicator.
+  const health = useNetworkData(fetchHealth, { pollMs: 30000 });
+
+  const backendStatus = health.error
+    ? "disconnected"
+    : health.data
+      ? "connected"
+      : "loading";
+
+  const meta = ROUTE_META[location.pathname] || ROUTE_META["/"];
+
+  const handleRefresh = useCallback(async () => {
+    setRefreshing(true);
+    setRefreshKey((key) => key + 1);
+    await health.reload();
+    setTimeout(() => setRefreshing(false), 500);
+  }, [health]);
+
+  const breadcrumb = useMemo(
+    () =>
+      backendStatus === "disconnected"
+        ? `${meta.breadcrumb} · API offline`
+        : meta.breadcrumb,
+    [backendStatus, meta.breadcrumb],
+  );
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <div className="app-shell">
+      <Sidebar
+        open={sidebarOpen}
+        onClose={() => setSidebarOpen(false)}
+        status={backendStatus}
+      />
+      {sidebarOpen ? (
+        <div className="backdrop" onClick={() => setSidebarOpen(false)} />
+      ) : null}
 
-      <div className="ticks"></div>
+      <div className="app-main">
+        <Navbar
+          title={meta.title}
+          breadcrumb={breadcrumb}
+          onMenuClick={() => setSidebarOpen(true)}
+          onRefresh={handleRefresh}
+          refreshing={refreshing}
+        />
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+        <main className="app-content">
+          <div key={refreshKey}>
+            <Routes>
+              <Route path="/" element={<Dashboard />} />
+              <Route path="/incidents" element={<Incidents />} />
+              <Route path="/cells" element={<CellMonitoring />} />
+              <Route path="/sleeping-cells" element={<SleepingCells />} />
+              <Route path="/network" element={<NetworkMonitoring />} />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </div>
+        </main>
+      </div>
+    </div>
   );
 }
+
 export default App;
